@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family Story Starter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400;1,9..144,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Caveat:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:        #f3ecdd;
+    --paper-warm:   #ede4d0;
+    --paper-shadow: #e0d3b6;
+    --ink:          #2a201a;
+    --ink-soft:     #6b5a4a;
+    --ink-fade:     #9a8a78;
+    --terracotta:   #a8442a;
+    --gold:         #9a7626;
+    --sage:         #6b7c70;
+    --rule:         #d4c5a8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow-x: hidden; }
+
+  body {
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(255,250,235,0.6) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(168,68,42,0.04) 0%, transparent 60%),
+      var(--paper);
+    color: var(--ink);
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.6;
+    min-height: 100vh;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 1;
+    opacity: 0.35; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.18  0 0 0 0 0.13  0 0 0 0 0.10  0 0 0 0.18 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  body::after {
+    content: "";
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 2;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(60,40,20,0.10) 100%);
+  }
+
+  /* ---------- top chrome ---------- */
+  .topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 24px 36px;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .topbar > * { pointer-events: auto; }
+
+  .mark {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: var(--ink-fade);
+    text-transform: lowercase;
+    user-select: none;
+    transition: color 250ms ease;
+  }
+  .mark::before {
+    content: "✦";
+    margin-right: 8px;
+    color: var(--terracotta);
+    font-style: normal;
+  }
+
+  .back-link {
+    background: none; border: 0; padding: 0; cursor: pointer;
+    font-family: 'Fraunces', serif; font-style: italic;
+    font-size: 13px; color: var(--ink-fade);
+    letter-spacing: 0.04em;
+    transition: color 250ms ease, transform 400ms cubic-bezier(0.22,1,0.36,1);
+  }
+  .back-link:hover { color: var(--terracotta); transform: translateX(-3px); }
+
+  .progress {
+    font-family: 'Fraunces', serif; font-style: italic;
+    font-size: 13px; color: var(--ink-fade);
+    letter-spacing: 0.12em;
+    display: flex; gap: 14px;
+    user-select: none;
+    min-width: 0;
+  }
+  .progress span { transition: color 600ms ease, transform 600ms ease; display: inline-block; }
+  .progress span.done { color: var(--ink-soft); }
+  .progress span.now  { color: var(--terracotta); transform: translateY(-2px); }
+
+  /* ---------- stage ---------- */
+  main {
+    position: relative; z-index: 5;
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 100px 32px 80px;
+  }
+  .stage { width: 100%; max-width: 680px; position: relative; }
+
+  .screen {
+    display: none;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+                transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .screen.is-active { display: block; }
+  .screen.is-enter  { opacity: 1; transform: translateY(0); }
+
+  /* ---------- home ---------- */
+  .home h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400; font-style: italic;
+    font-size: clamp(2.4rem, 6.5vw, 3.8rem);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    margin-bottom: 18px;
+  }
+  .home h1 .amp { color: var(--terracotta); }
+  .home .lede {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: 1.2rem;
+    color: var(--ink-soft);
+    max-width: 32em;
+    margin-bottom: 8px;
+  }
+  .home .lede.small {
+    font-size: 1rem;
+    color: var(--ink-fade);
+    margin-bottom: 16px;
+  }
+
+  .toc { list-style: none; padding: 0; margin: 40px 0 0; }
+  .toc-item {
+    display: block;
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--rule);
+    padding: 26px 0;
+    text-align: left;
+    cursor: pointer;
+    color: inherit;
+    font: inherit;
+    transition: padding-left 500ms cubic-bezier(0.22,1,0.36,1);
+    position: relative;
+  }
+  .toc-item:last-child { border-bottom: 1px solid var(--rule); }
+  .toc-item:hover { padding-left: 12px; }
+
+  .toc-numeral {
+    display: block;
+    font-family: 'Fraunces', serif; font-style: italic;
+    color: var(--terracotta);
+    font-size: 0.85rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .toc-title {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(1.5rem, 3.2vw, 2.05rem);
+    line-height: 1.18;
+    letter-spacing: -0.012em;
+    margin-bottom: 4px;
+    display: inline-block;
+    padding-right: 14px;
+  }
+  .toc-arrow {
+    font-family: 'Fraunces', serif; font-style: italic;
+    color: var(--ink-fade);
+    font-size: 1.4rem;
+    transition: color 300ms ease, transform 400ms cubic-bezier(0.22,1,0.36,1);
+    display: inline-block;
+  }
+  .toc-item:hover .toc-arrow { color: var(--terracotta); transform: translateX(6px); }
+  .toc-desc {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 1.1rem;
+    line-height: 1.5;
+    margin-top: 2px;
+    max-width: 38em;
+  }
+
+  /* ---------- shared question/form bits ---------- */
+  .q-index {
+    font-family: 'Caveat', cursive;
+    font-size: 1.25rem;
+    color: var(--terracotta);
+    margin-bottom: 18px;
+    letter-spacing: 0.04em;
+  }
+  .q-prompt {
+    font-family: 'Fraunces', serif;
+    font-weight: 400; font-style: italic;
+    font-size: clamp(1.85rem, 4.4vw, 2.8rem);
+    line-height: 1.18;
+    letter-spacing: -0.012em;
+    margin-bottom: 14px;
+  }
+  .q-hint {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--sage);
+    margin-bottom: 38px;
+    max-width: 32em;
+  }
+  .q-field {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    padding: 14px 0 16px;
+    font-family: 'EB Garamond', serif;
+    font-size: 1.3rem;
+    line-height: 1.55;
+    color: var(--ink);
+    resize: none;
+    outline: none;
+    transition: border-color 400ms ease;
+    overflow: hidden;
+  }
+  .q-field::placeholder { color: var(--ink-fade); font-style: italic; }
+  .q-field:focus { border-bottom-color: var(--terracotta); }
+
+  .controls {
+    margin-top: 56px;
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 24px;
+  }
+  .controls .right { display: flex; gap: 26px; align-items: baseline; }
+
+  .link-btn {
+    background: none; border: 0; padding: 0; cursor: pointer;
+    font-family: 'Fraunces', serif; font-style: italic; font-weight: 400;
+    font-size: 1.15rem; color: var(--ink-soft);
+    letter-spacing: 0.01em;
+    transition: color 250ms ease, transform 400ms cubic-bezier(0.22,1,0.36,1);
+    position: relative;
+  }
+  .link-btn:hover, .link-btn:focus-visible { color: var(--terracotta); outline: none; }
+  .link-btn.primary { font-size: 1.35rem; color: var(--ink); }
+  .link-btn.primary:hover, .link-btn.primary:focus-visible {
+    color: var(--terracotta); transform: translateX(4px);
+  }
+  .link-btn.primary::after {
+    content: ""; display: block; height: 1px; width: 0;
+    background: var(--terracotta); margin-top: 2px;
+    transition: width 400ms cubic-bezier(0.22,1,0.36,1);
+  }
+  .link-btn.primary:hover::after, .link-btn.primary:focus-visible::after { width: 100%; }
+  .link-btn.muted { color: var(--ink-fade); font-size: 1rem; }
+  .link-btn.muted:hover { color: var(--ink-soft); }
+
+  /* ---------- memory map result page (tool 1) ---------- */
+  .eyebrow {
+    font-family: 'Caveat', cursive;
+    font-size: 1.3rem;
+    color: var(--terracotta);
+    margin-bottom: 10px;
+  }
+  .result-h {
+    font-family: 'Fraunces', serif; font-style: italic; font-weight: 400;
+    font-size: clamp(2rem, 5vw, 3rem);
+    margin-bottom: 8px;
+    letter-spacing: -0.012em;
+  }
+  .datestamp {
+    font-family: 'EB Garamond', serif; font-style: italic;
+    color: var(--ink-fade);
+    font-size: 1rem;
+    margin-bottom: 40px;
+    letter-spacing: 0.02em;
+  }
+  .note-page {
+    background: var(--paper-warm);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 44px 44px 48px;
+    box-shadow:
+      0 1px 0 rgba(0,0,0,0.02),
+      0 18px 40px -20px rgba(60,40,20,0.18),
+      inset 0 0 60px rgba(168,68,42,0.025);
+    position: relative;
+  }
+  .note-page::before {
+    content: "❦";
+    position: absolute;
+    top: -14px; left: 50%; transform: translateX(-50%);
+    background: var(--paper);
+    padding: 0 12px;
+    color: var(--terracotta);
+    font-size: 18px;
+    font-family: 'Fraunces', serif;
+  }
+  .note-title {
+    font-family: 'Fraunces', serif; font-style: italic;
+    font-size: 1.05rem; color: var(--ink-fade);
+    letter-spacing: 0.18em; text-transform: uppercase;
+    text-align: center; margin-bottom: 28px;
+  }
+  .note-body {
+    font-family: 'EB Garamond', serif;
+    font-size: 1.2rem; line-height: 1.72; color: var(--ink);
+  }
+  .note-body p { margin-bottom: 1.15em; }
+  .note-body p:last-child { margin-bottom: 0; }
+  .note-body p .quoted { font-style: italic; color: var(--ink); }
+  .note-body p.question-line {
+    color: var(--ink-soft); font-style: italic;
+    border-top: 1px solid var(--rule);
+    padding-top: 1.15em; margin-top: 1.5em;
+  }
+
+  .result-actions {
+    margin-top: 40px;
+    display: flex; flex-wrap: wrap; gap: 28px;
+    align-items: baseline; justify-content: center;
+  }
+  .result-meta {
+    margin-top: 28px; text-align: center;
+    font-family: 'EB Garamond', serif; font-style: italic;
+    font-size: 0.95rem; color: var(--ink-fade);
+    min-height: 1.4em;
+    transition: color 300ms ease;
+  }
+  .result-meta.flash { color: var(--terracotta); }
+  .restart-row { margin-top: 56px; text-align: center; }
+
+  /* ---------- subject picker (tool 2) ---------- */
+  .picker-h {
+    font-family: 'Fraunces', serif; font-style: italic;
+    font-size: clamp(2rem, 5vw, 2.8rem);
+    line-height: 1.15;
+    letter-spacing: -0.012em;
+    margin-bottom: 14px;
+  }
+  .picker-lede {
+    font-family: 'EB Garamond', serif; font-style: italic;
+    font-size: 1.1rem; color: var(--ink-soft);
+    margin-bottom: 36px; max-width: 34em;
+  }
+  .subject-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0 28px;
+  }
+  .subject-card {
+    background: transparent; border: 0;
+    border-top: 1px solid var(--rule);
+    padding: 22px 0; text-align: left; cursor: pointer;
+    font-family: 'Fraunces', serif; font-style: italic;
+    font-size: 1.4rem; color: var(--ink);
+    transition: padding-left 400ms cubic-bezier(0.22,1,0.36,1),
+                color 250ms ease;
+    position: relative;
+  }
+  .subject-card:hover { padding-left: 10px; color: var(--terracotta); }
+  .subject-card .hint {
+    display: block;
+    font-family: 'EB Garamond', serif; font-style: italic;
+    font-size: 0.95rem; color: var(--ink-fade);
+    margin-top: 4px;
+  }
+  @media (max-width: 560px) {
+    .subject-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- question set view (tool 2 result) ---------- */
+  .qset-intro {
+    font-family: 'EB Garamond', serif; font-style: italic;
+    color: var(--ink-soft); font-size: 1.1rem;
+    margin-bottom: 36px; max-width: 34em;
+  }
+  .qcat {
+    margin-bottom: 44px;
+    background: var(--paper-warm);
+    border: 1px solid var(--rule);
+    padding: 32px 36px 36px;
+    border-radius: 2px;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.02), 0 14px 30px -22px rgba(60,40,20,0.16);
+  }
+  .qcat-title {
+    font-family: 'Fraunces', serif; font-style: italic;
+    font-size: 1.55rem; color: var(--terracotta);
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 8px; margin-bottom: 20px;
+  }
+  .qcat ol { list-style: none; counter-reset: q; padding: 0; }
+  .qcat li {
+    font-family: 'EB Garamond', serif;
+    font-size: 1.13rem; line-height: 1.55;
+    margin-bottom: 14px;
+    padding-left: 32px; position: relative;
+    counter-increment: q;
+  }
+  .qcat li:last-child { margin-bottom: 0; }
+  .qcat li::before {
+    content: counter(q) ".";
+    position: absolute; left: 0; top: 0;
+    font-family: 'Fraunces', serif; font-style: italic;
+    color: var(--ink-fade);
+  }
+  @media (max-width: 560px) {
+    .qcat { padding: 24px 22px 28px; }
+  }
+
+  /* ---------- records map (tool 3) ---------- */
+  .form-intro {
+    font-family: 'EB Garamond', serif; font-style: italic;
+    color: var(--ink-soft); font-size: 1.1rem;
+    margin-bottom: 36px; max-width: 34em;
+  }
+  .form-field { margin-bottom: 26px; }
+  .form-label {
+    display: block;
+    font-family: 'Fraunces', serif; font-style: italic;
+    font-size: 0.85rem; color: var(--ink-fade);
+    letter-spacing: 0.18em; text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .form-input, .form-area {
+    width: 100%;
+    background: transparent; border: 0;
+    border-bottom: 1px solid var(--rule);
+    padding: 10px 0 12px;
+    font-family: 'EB Garamond', serif;
+    font-size: 1.15rem; line-height: 1.5;
+    color: var(--ink);
+    outline: none; resize: none;
+    transition: border-color 300ms ease;
+  }
+  .form-input::placeholder, .form-area::placeholder {
+    color: var(--ink-fade); font-style: italic;
+  }
+  .form-input:focus, .form-area:focus { border-bottom-color: var(--terracotta); }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 560px) {
+    .form-row { grid-template-columns: 1fr; }
+  }
+
+  /* records map output */
+  .map-section {
+    margin-bottom: 38px;
+    background: var(--paper-warm);
+    border: 1px solid var(--rule);
+    padding: 28px 32px 32px;
+    border-radius: 2px;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.02), 0 14px 30px -22px rgba(60,40,20,0.16);
+  }
+  .map-section-title {
+    font-family: 'Fraunces', serif; font-style: italic;
+    font-size: 1.4rem; color: var(--terracotta);
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 8px; margin-bottom: 16px;
+    display: flex; align-items: baseline; gap: 14px;
+  }
+  .map-section-title .numeral {
+    font-family: 'Caveat', cursive;
+    color: var(--ink-fade);
+    font-size: 1.2rem;
+    letter-spacing: 0.04em;
+  }
+  .map-list { list-style: none; padding: 0; }
+  .map-list li {
+    font-family: 'EB Garamond', serif;
+    font-size: 1.1rem; line-height: 1.55;
+    margin-bottom: 10px;
+    padding-left: 22px;
+    position: relative;
+    color: var(--ink);
+  }
+  .map-list li::before {
+    content: "—";
+    position: absolute; left: 0; top: 0;
+    color: var(--ink-fade);
+  }
+  .map-list li.empty {
+    color: var(--ink-fade); font-style: italic;
+  }
+  .map-fact {
+    display: flex; gap: 14px;
+    padding-bottom: 8px; margin-bottom: 8px;
+    border-bottom: 1px dotted var(--rule);
+    font-family: 'EB Garamond', serif;
+    font-size: 1.1rem;
+  }
+  .map-fact:last-child { border-bottom: 0; }
+  .map-fact .k {
+    flex: 0 0 38%;
+    font-style: italic;
+    color: var(--ink-fade);
+  }
+  .map-fact .v { flex: 1; color: var(--ink); }
+
+  /* ---------- selection ---------- */
+  ::selection { background: rgba(168,68,42,0.18); color: var(--ink); }
+
+  /* ---------- responsive top chrome ---------- */
+  @media (max-width: 560px) {
+    .topbar { padding: 18px 22px; }
+    main { padding: 88px 22px 64px; }
+    .note-page { padding: 32px 26px 36px; }
+    .note-body { font-size: 1.1rem; }
+    .controls { flex-direction: column; align-items: flex-start; }
+    .controls .right { width: 100%; justify-content: space-between; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div id="topLeft">
+    <span class="mark" id="brandMark">family story starter</span>
+  </div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+</div>
+
+<main>
+  <div class="stage">
+
+    <!-- ========== HOME ========== -->
+    <section class="screen home" data-screen="home">
+      <h1>Family stories begin with one small thread <span class="amp">&amp;</span> a quiet hour.</h1>
+      <p class="lede">Three small tools for finding that thread.</p>
+      <p class="lede small">Pick one. Spend a few minutes. Nothing leaves this page unless you send it yourself.</p>
+
+      <div class="toc" role="list">
+        <button class="toc-item" data-go="tool1" role="listitem">
+          <span class="toc-numeral">tool i</span>
+          <span class="toc-title">Memory Starter Map</span>
+          <span class="toc-arrow">→</span>
+          <div class="toc-desc">Turn one memory into a story note you can keep, save, or send to yourself.</div>
+        </button>
+        <button class="toc-item" data-go="tool2" role="listitem">
+          <span class="toc-numeral">tool ii</span>
+          <span class="toc-title">Interview Question Builder</span>
+          <span class="toc-arrow">→</span>
+          <div class="toc-desc">A focused question set, tuned to whoever you're going to ask — parent, grandparent, sibling, partner, child, friend, ancestor, or yourself.</div>
+        </button>
+        <button class="toc-item" data-go="tool3" role="listitem">
+          <span class="toc-numeral">tool iii</span>
+          <span class="toc-title">Person-Behind-the-Records</span>
+          <span class="toc-arrow">→</span>
+          <div class="toc-desc">For genealogy. Enter what you know — names, dates, places, work, records, kin — and the app organizes it into a map of what's known, what's missing, and where to look next.</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========== TOOL 1: MEMORY MAP — welcome ========== -->
+    <section class="screen" data-screen="tool1_welcome">
+      <h1 class="picker-h">Six soft questions <span style="color: var(--terracotta)">&amp;</span> one memory you've been carrying.</h1>
+      <p class="picker-lede">What comes out the other end is a story note you can keep, send to yourself, or simply look at and know — <em>I do have something.</em></p>
+      <p class="picker-lede" style="color: var(--ink-fade); font-size: 1rem;">Three to five minutes. No wrong answers. Skip anything that doesn't want to be answered yet.</p>
+      <div class="controls">
+        <span></span>
+        <button class="link-btn primary" id="t1Begin">begin →</button>
+      </div>
+    </section>
+
+    <!-- ========== TOOL 1: MEMORY MAP — question ========== -->
+    <section class="screen" data-screen="tool1_question">
+      <div class="q-index" id="t1Index"></div>
+      <h2 class="q-prompt" id="t1Prompt"></h2>
+      <p class="q-hint" id="t1Hint"></p>
+      <textarea class="q-field" id="t1Field" rows="1" autocomplete="off" spellcheck="true"></textarea>
+      <div class="controls">
+        <button class="link-btn muted" id="t1Back">← back</button>
+        <div class="right">
+          <button class="link-btn muted" id="t1Skip">skip</button>
+          <button class="link-btn primary" id="t1Next">next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== TOOL 1: MEMORY MAP — result ========== -->
+    <section class="screen" data-screen="tool1_result">
+      <div class="eyebrow">your story note</div>
+      <h2 class="result-h">Something to keep.</h2>
+      <p class="datestamp" id="t1Date"></p>
+
+      <article class="note-page">
+        <div class="note-title" id="t1NoteTitle">A Memory</div>
+        <div class="note-body" id="t1NoteBody"></div>
+      </article>
+
+      <div class="result-actions">
+        <button class="link-btn primary" id="t1Copy">copy</button>
+        <button class="link-btn" id="t1Email">email to me</button>
+        <button class="link-btn" id="t1Save">save as .txt</button>
+      </div>
+      <div class="result-meta" id="t1Meta"></div>
+      <div class="restart-row">
+        <button class="link-btn muted" id="t1Restart">begin another memory</button>
+      </div>
+    </section>
+
+    <!-- ========== TOOL 2: INTERVIEW — pick subject ========== -->
+    <section class="screen" data-screen="tool2_pick">
+      <h2 class="picker-h">Who are you going to ask?</h2>
+      <p class="picker-lede">Pick the relationship. The questions will adjust their voice — direct for someone you can sit across from, reflective for yourself, research-shaped for someone who's no longer here.</p>
+      <div class="subject-grid" id="subjectGrid"></div>
+    </section>
+
+    <!-- ========== TOOL 2: INTERVIEW — questions ========== -->
+    <section class="screen" data-screen="tool2_questions">
+      <div class="eyebrow" id="t2Eyebrow">a question set</div>
+      <h2 class="result-h" id="t2Title">Questions</h2>
+      <p class="qset-intro" id="t2Intro"></p>
+
+      <div id="t2Categories"></div>
+
+      <div class="result-actions">
+        <button class="link-btn primary" id="t2Copy">copy</button>
+        <button class="link-btn" id="t2Email">email to me</button>
+        <button class="link-btn" id="t2Save">save as .txt</button>
+      </div>
+      <div class="result-meta" id="t2Meta"></div>
+      <div class="restart-row">
+        <button class="link-btn muted" id="t2Restart">choose a different subject</button>
+      </div>
+    </section>
+
+    <!-- ========== TOOL 3: RECORDS — form ========== -->
+    <section class="screen" data-screen="tool3_form">
+      <h2 class="picker-h">The person inside the records.</h2>
+      <p class="form-intro">Enter what you know. Leave anything blank if you don't know it yet — the map will show that as an open question.</p>
+
+      <div class="form-field">
+        <label class="form-label" for="f_name">Name</label>
+        <input class="form-input" id="f_name" type="text" placeholder="full name, with any known variations">
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label class="form-label" for="f_birthYear">Birth year</label>
+          <input class="form-input" id="f_birthYear" type="text" placeholder="e.g., 1887">
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="f_birthPlace">Birth place</label>
+          <input class="form-input" id="f_birthPlace" type="text" placeholder="village, county, country">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label class="form-label" for="f_deathYear">Death year</label>
+          <input class="form-input" id="f_deathYear" type="text" placeholder="e.g., 1962">
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="f_deathPlace">Death place</label>
+          <input class="form-input" id="f_deathPlace" type="text" placeholder="city, state, country">
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="f_places">Places they lived</label>
+        <textarea class="form-area" id="f_places" rows="2" placeholder="towns, cities, countries — in order if you can"></textarea>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="f_occupation">Occupation(s)</label>
+        <textarea class="form-area" id="f_occupation" rows="2" placeholder="what they did for a living, and how it changed"></textarea>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="f_records">Records you have</label>
+        <textarea class="form-area" id="f_records" rows="3" placeholder="census 1900, marriage cert 1912, passenger manifest…"></textarea>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="f_family">Family members</label>
+        <textarea class="form-area" id="f_family" rows="3" placeholder="parents, spouse(s), siblings, children — names and any dates you have"></textarea>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="f_notes">Anything else you know</label>
+        <textarea class="form-area" id="f_notes" rows="3" placeholder="religion, military service, languages, family stories, scars on the record…"></textarea>
+      </div>
+
+      <div class="controls">
+        <button class="link-btn muted" id="t3Clear">clear</button>
+        <button class="link-btn primary" id="t3Build">build the map →</button>
+      </div>
+    </section>
+
+    <!-- ========== TOOL 3: RECORDS — map output ========== -->
+    <section class="screen" data-screen="tool3_map">
+      <div class="eyebrow">a person-behind-the-records map</div>
+      <h2 class="result-h" id="t3Title">A Map</h2>
+      <p class="datestamp" id="t3Date"></p>
+
+      <div id="t3Sections"></div>
+
+      <div class="result-actions">
+        <button class="link-btn primary" id="t3Copy">copy</button>
+        <button class="link-btn" id="t3Email">email to me</button>
+        <button class="link-btn" id="t3Save">save as .txt</button>
+      </div>
+      <div class="result-meta" id="t3Meta"></div>
+      <div class="restart-row">
+        <button class="link-btn muted" id="t3Edit">edit the facts</button>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+/* =====================================================
+   SHELL
+   ===================================================== */
+
+const screens = {};
+document.querySelectorAll('.screen').forEach(el => {
+  screens[el.dataset.screen] = el;
+});
+const progressEl = document.getElementById('progress');
+const topLeftEl  = document.getElementById('topLeft');
+
+const TOOL_OF = {
+  home: 'home',
+  tool1_welcome: 't1', tool1_question: 't1', tool1_result: 't1',
+  tool2_pick: 't2', tool2_questions: 't2',
+  tool3_form: 't3', tool3_map: 't3'
+};
+
+let currentScreen = null;
+
+function showScreen(name) {
+  if (currentScreen === name) return;
+  const next = screens[name];
+  if (!next) return;
+  const current = currentScreen ? screens[currentScreen] : null;
+
+  if (current) {
+    current.classList.remove('is-enter');
+    setTimeout(() => {
+      current.classList.remove('is-active');
+      mount(next, name);
+    }, 220);
+  } else {
+    mount(next, name);
+  }
+}
+
+function mount(el, name) {
+  el.classList.add('is-active');
+  void el.offsetWidth;
+  requestAnimationFrame(() => el.classList.add('is-enter'));
+  currentScreen = name;
+  updateTopChrome(name);
+  updateProgress(name);
+
+  // focus first input where it makes sense
+  if (name === 'tool1_question') setTimeout(() => document.getElementById('t1Field').focus(), 300);
+  if (name === 'tool3_form')     setTimeout(() => document.getElementById('f_name').focus(), 300);
+
+  // scroll back to top on screen change
+  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+}
+
+function updateTopChrome(name) {
+  // brand mark vs back link
+  while (topLeftEl.firstChild) topLeftEl.removeChild(topLeftEl.firstChild);
+  if (name === 'home') {
+    const m = document.createElement('span');
+    m.className = 'mark';
+    m.textContent = 'family story starter';
+    topLeftEl.appendChild(m);
+  } else {
+    const b = document.createElement('button');
+    b.className = 'back-link';
+    b.textContent = '← all tools';
+    b.addEventListener('click', () => goHome());
+    topLeftEl.appendChild(b);
+  }
+}
+
+function goHome() {
+  // soft reset of any in-progress in tool screens that should not persist visually
+  showScreen('home');
+}
+
+/* progress: only shown for tool1 question flow */
+const ROMAN = ['i','ii','iii','iv','v','vi'];
+function buildProgressDots() {
+  while (progressEl.firstChild) progressEl.removeChild(progressEl.firstChild);
+  ROMAN.forEach(r => {
+    const s = document.createElement('span');
+    s.textContent = r;
+    progressEl.appendChild(s);
+  });
+}
+function updateProgress(name) {
+  const spans = progressEl.querySelectorAll('span');
+  // hide dots unless in tool1 flow
+  if (!name.startsWith('tool1')) {
+    progressEl.style.opacity = '0';
+    return;
+  }
+  progressEl.style.opacity = '1';
+  spans.forEach((el, i) => {
+    el.classList.remove('done','now');
+    if (name === 'tool1_welcome') return;
+    if (name === 'tool1_result') { el.classList.add('done'); return; }
+    if (i < t1State.idx)      el.classList.add('done');
+    else if (i === t1State.idx) el.classList.add('now');
+  });
+}
+
+document.querySelectorAll('[data-go]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.go;
+    if (target === 'tool1') openTool1();
+    if (target === 'tool2') openTool2();
+    if (target === 'tool3') openTool3();
+  });
+});
+
+/* utility: date strings */
+function todayHuman() {
+  return new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+}
+function todayISO() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+
+/* utility: meta flash */
+function makeFlasher(metaEl) {
+  let t = null;
+  return (msg) => {
+    metaEl.textContent = msg;
+    metaEl.classList.add('flash');
+    clearTimeout(t);
+    t = setTimeout(() => {
+      metaEl.classList.remove('flash');
+      setTimeout(() => { if (metaEl.textContent === msg) metaEl.textContent = ''; }, 800);
+    }, 1800);
+  };
+}
+
+/* utility: copy/save/email helpers */
+async function copyText(text, flash) {
+  try {
+    await navigator.clipboard.writeText(text);
+    flash('copied. paste it anywhere you keep things.');
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); flash('copied.'); }
+    catch { flash('couldn’t copy — select the text and copy manually.'); }
+    ta.remove();
+  }
+}
+function emailText(subject, body) {
+  const s = encodeURIComponent(subject);
+  const b = encodeURIComponent(body);
+  window.location.href = `mailto:?subject=${s}&body=${b}`;
+}
+function saveText(text, slug) {
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  const safe = (slug || 'note').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'note';
+  a.href     = url;
+  a.download = `${safe}-${todayISO()}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+
+/* =====================================================
+   TOOL 1 — MEMORY STARTER MAP
+   ===================================================== */
+
+const T1_QUESTIONS = [
+  { key:'who',      prompt:'Who is this memory about?',
+    hint:'A name, a relationship — whoever comes to mind first.',
+    placeholder:'Grandma Rose · my father · the boy from third grade' },
+  { key:'where',    prompt:'Where did it happen?',
+    hint:'A room, a street, a season. Anywhere you can stand again.',
+    placeholder:'the kitchen on Linden Street, summer of 1994' },
+  { key:'detail',   prompt:'What object, smell, sound, or detail comes back first?',
+    hint:'Not what makes sense — what arrives first.',
+    placeholder:'the smell of orange peel on her hands' },
+  { key:'others',   prompt:'Who else was there?',
+    hint:'Anyone in the room, even quietly. Leave blank if it was only you.',
+    placeholder:'my sister was at the table, quiet' },
+  { key:'why',      prompt:'Why does this memory still matter?',
+    hint:'Whatever you would say if no one was listening.',
+    placeholder:"it's the first time I understood…" },
+  { key:'question', prompt:'What question would you ask that person now?',
+    hint:'The one you didn’t ask then.',
+    placeholder:'why did you stay?' }
+];
+
+const t1State = { idx: 0, answers: Array(T1_QUESTIONS.length).fill('') };
+
+const t1Field = document.getElementById('t1Field');
+const t1Index = document.getElementById('t1Index');
+const t1Prompt = document.getElementById('t1Prompt');
+const t1Hint = document.getElementById('t1Hint');
+
+function ordinal(n) {
+  return ['first','second','third','fourth','fifth','sixth'][n-1] || `#${n}`;
+}
+function autosize(el) {
+  el.style.height = 'auto';
+  el.style.height = (el.scrollHeight + 2) + 'px';
+}
+function t1Render() {
+  const q = T1_QUESTIONS[t1State.idx];
+  t1Index.textContent  = `the ${ordinal(t1State.idx + 1)}`;
+  t1Prompt.textContent = q.prompt;
+  t1Hint.textContent   = q.hint;
+  t1Field.value        = t1State.answers[t1State.idx] || '';
+  t1Field.placeholder  = q.placeholder;
+  autosize(t1Field);
+}
+t1Field.addEventListener('input', () => {
+  t1State.answers[t1State.idx] = t1Field.value;
+  autosize(t1Field);
+});
+t1Field.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); t1GoNext(); }
+});
+
+function openTool1() {
+  t1State.idx = 0;
+  t1State.answers = Array(T1_QUESTIONS.length).fill('');
+  t1Field.value = '';
+  showScreen('tool1_welcome');
+}
+document.getElementById('t1Begin').addEventListener('click', () => {
+  t1State.idx = 0;
+  showScreen('tool1_question');
+  t1Render();
+});
+document.getElementById('t1Next').addEventListener('click', t1GoNext);
+document.getElementById('t1Back').addEventListener('click', t1GoBack);
+document.getElementById('t1Skip').addEventListener('click', () => {
+  t1State.answers[t1State.idx] = '';
+  t1GoNext();
+});
+
+function t1GoNext() {
+  t1State.answers[t1State.idx] = t1Field.value;
+  if (t1State.idx < T1_QUESTIONS.length - 1) {
+    t1State.idx += 1;
+    t1Render();
+    softReenter('tool1_question');
+    updateProgress('tool1_question');
+  } else {
+    t1BuildResult();
+    showScreen('tool1_result');
+  }
+}
+function t1GoBack() {
+  if (t1State.idx === 0) {
+    showScreen('tool1_welcome');
+    return;
+  }
+  t1State.answers[t1State.idx] = t1Field.value;
+  t1State.idx -= 1;
+  t1Render();
+  softReenter('tool1_question');
+  updateProgress('tool1_question');
+}
+function softReenter(name) {
+  const el = screens[name];
+  el.classList.remove('is-enter');
+  void el.offsetWidth;
+  requestAnimationFrame(() => el.classList.add('is-enter'));
+  if (name === 'tool1_question') setTimeout(() => t1Field.focus(), 300);
+}
+
+function stripTrailing(s) { return (s || '').trim().replace(/[\s,.;:!?]+$/, ''); }
+
+function t1ComposeNote(a) {
+  const paras = [];
+  let opener;
+  if (a.who && a.where)        opener = `A memory of ${stripTrailing(a.who)}, in ${stripTrailing(a.where)}.`;
+  else if (a.who)              opener = `A memory of ${stripTrailing(a.who)}.`;
+  else if (a.where)            opener = `A memory set in ${stripTrailing(a.where)}.`;
+  else                         opener = `A memory I want to keep.`;
+  paras.push({ text: opener });
+
+  if (a.detail) paras.push({ text: `What returns first is ${stripTrailing(a.detail)} — before the faces, before the words.` });
+  if (a.others) paras.push({ text: `${stripTrailing(a.others)} moved through that same air.` });
+  if (a.why)    paras.push({ text: `I keep this memory because ${stripTrailing(a.why)}.` });
+  if (a.question) {
+    const q = stripTrailing(a.question);
+    const punct = /[?!.]$/.test(a.question.trim()) ? '' : '?';
+    paras.push({ text: `And if I could ask one thing now —`, quote: `${q}${punct}` });
+  }
+  return paras;
+}
+function t1RenderNote(container, paras) {
+  while (container.firstChild) container.removeChild(container.firstChild);
+  paras.forEach(p => {
+    const para = document.createElement('p');
+    if (p.quote) {
+      para.classList.add('question-line');
+      para.appendChild(document.createTextNode(p.text + ' '));
+      const q = document.createElement('span');
+      q.className = 'quoted';
+      q.textContent = p.quote;
+      para.appendChild(q);
+    } else {
+      para.textContent = p.text;
+    }
+    container.appendChild(para);
+  });
+}
+function t1NoteToPlain(paras, title, dateStr) {
+  const lines = [title, dateStr, ''];
+  paras.forEach(p => {
+    if (p.quote) lines.push(`${p.text} "${p.quote}"`);
+    else         lines.push(p.text);
+    lines.push('');
+  });
+  return lines.join('\n').trim() + '\n';
+}
+
+let t1Plain = '', t1Title = 'A Memory';
+function t1BuildResult() {
+  const a = {};
+  T1_QUESTIONS.forEach((q, i) => a[q.key] = t1State.answers[i]);
+  const paras = t1ComposeNote(a);
+  t1RenderNote(document.getElementById('t1NoteBody'), paras);
+  const who = stripTrailing(a.who);
+  t1Title = who ? `On ${who}` : 'A Memory';
+  document.getElementById('t1NoteTitle').textContent = t1Title.toUpperCase();
+  const dateStr = todayHuman();
+  document.getElementById('t1Date').textContent = dateStr;
+  t1Plain = t1NoteToPlain(paras, t1Title, dateStr);
+}
+
+const t1Flash = makeFlasher(document.getElementById('t1Meta'));
+document.getElementById('t1Copy').addEventListener('click', () => copyText(t1Plain, t1Flash));
+document.getElementById('t1Email').addEventListener('click', () => emailText(`Story note — ${t1Title}`, t1Plain));
+document.getElementById('t1Save').addEventListener('click', () => { saveText(t1Plain, t1Title); t1Flash('saved.'); });
+document.getElementById('t1Restart').addEventListener('click', () => openTool1());
+
+
+/* =====================================================
+   TOOL 2 — INTERVIEW QUESTION BUILDER
+   ===================================================== */
+
+const SUBJECTS = [
+  { key:'parent',      label:'a parent',           hint:'Sit close. Use a recorder.',                            mode:'living' },
+  { key:'grandparent', label:'a grandparent',      hint:'Bring tea. Ask once, then wait.',                       mode:'living' },
+  { key:'sibling',     label:'a sibling',          hint:'The conversation might double back.',                   mode:'living' },
+  { key:'spouse',      label:'a partner or spouse',hint:'Pick a time that isn’t bedtime.',                       mode:'living' },
+  { key:'child',       label:'a child',            hint:'Keep it short. Let them lead.',                         mode:'living' },
+  { key:'friend',      label:'a friend',           hint:'Somewhere familiar to both of you.',                    mode:'living' },
+  { key:'ancestor',    label:'an ancestor',        hint:'Someone you can’t ask. Prompts for research & imagination.', mode:'ancestor' },
+  { key:'self',        label:'yourself',           hint:'Write the answers, speak them aloud, or just sit.',     mode:'self' }
+];
+
+/* Living-mode interview questions (used for parent/grandparent/sibling/spouse/child/friend) */
+const Q_LIVING = {
+  'Early life': [
+    "What's your earliest memory — the first thing you can place in time?",
+    "What did your childhood home smell like, sound like, feel like?",
+    "Who took care of you when you were small, and how did they show it?",
+    "What did you believe about the world as a child that you no longer believe?",
+    "What's a small ritual from your childhood you still carry?"
+  ],
+  'Home & family': [
+    "Who in the family did you feel closest to growing up, and why?",
+    "What was the unspoken rule in your house?",
+    "What's a story your family tells over and over — and what's left out of it?",
+    "Was there anyone the family didn't talk about?",
+    "What did mealtimes look like?"
+  ],
+  'Work': [
+    "What was your first paying job, and what did you learn from it?",
+    "What's the hardest thing you've ever made, built, or finished?",
+    "Who taught you the most about the work you do or did?",
+    "What's something about your work that you wish people understood?",
+    "Was there a job you wanted but didn't take? What stopped you?"
+  ],
+  'Love & loss': [
+    "Who was the first person you loved who wasn't family?",
+    "What's a loss that changed how you see the world?",
+    "Has anyone forgiven you for something you still think about?",
+    "Who do you miss in a way you haven't put into words?",
+    "What did love look like in the home you grew up in?"
+  ],
+  'Turning points': [
+    "What's a decision that, in hindsight, changed the course of your life?",
+    "Was there a moment when you became who you are now?",
+    "What's the closest call you've ever had?",
+    "What did you almost do, that you didn't?",
+    "Who said something to you that you still hear in your head?"
+  ],
+  'Funny stories': [
+    "What's the family story that still makes you laugh?",
+    "What's the strangest thing that's ever happened to you?",
+    "Was there ever a plan that went hilariously wrong?",
+    "Who's the funniest person you've ever known?",
+    "Tell me about a time you got into trouble."
+  ],
+  'Unfinished questions': [
+    "Is there something you wish someone had asked you sooner?",
+    "What's a question you've been waiting to be asked?",
+    "What would you want a great-grandchild to know about you?",
+    "What's something you've never said out loud that you'd like to?",
+    "If you could leave one piece of advice or one warning, which would it be?"
+  ]
+};
+
+/* Self-mode (same shape, slightly reframed where helpful) */
+const Q_SELF = {
+  'Early life': [
+    "What is my earliest memory — the first thing I can place in time?",
+    "What did my childhood home smell like, sound like, feel like?",
+    "Who took care of me when I was small, and how did they show it?",
+    "What did I believe about the world as a child that I no longer believe?",
+    "What small ritual from childhood do I still carry?"
+  ],
+  'Home & family': [
+    "Who in my family did I feel closest to growing up, and why?",
+    "What was the unspoken rule in our house?",
+    "What's the family story we tell over and over — and what's left out of it?",
+    "Is there anyone we don't talk about?",
+    "What did mealtimes look like in my house?"
+  ],
+  'Work': [
+    "What was my first paying job, and what did it teach me?",
+    "What's the hardest thing I've ever made, built, or finished?",
+    "Who taught me the most about the work I do?",
+    "What's something about my work I wish people understood?",
+    "Was there a job I wanted but didn't take? What stopped me?"
+  ],
+  'Love & loss': [
+    "Who was the first person I loved who wasn't family?",
+    "What's a loss that changed how I see the world?",
+    "Has anyone forgiven me for something I still think about?",
+    "Who do I miss in a way I haven't put into words?",
+    "What did love look like in the home I grew up in?"
+  ],
+  'Turning points': [
+    "What's a decision that, in hindsight, changed the course of my life?",
+    "Was there a moment when I became who I am now?",
+    "What's the closest call I've ever had?",
+    "What did I almost do, that I didn't?",
+    "Who said something to me that I still hear in my head?"
+  ],
+  'Funny stories': [
+    "What's the family story that still makes me laugh?",
+    "What's the strangest thing that's ever happened to me?",
+    "Was there ever a plan that went hilariously wrong?",
+    "Who's the funniest person I've ever known?",
+    "When did I get into trouble — and why is it still a good story?"
+  ],
+  'Unfinished questions': [
+    "What do I wish someone had asked me sooner?",
+    "What's a question I've been waiting to be asked?",
+    "What would I want a great-grandchild to know about me?",
+    "What have I never said out loud that I'd like to?",
+    "If I could leave one piece of advice or one warning, which would it be?"
+  ]
+};
+
+/* Ancestor-mode (research/imagination prompts for someone unreachable) */
+const Q_ANCESTOR = {
+  'Early life': [
+    "What were the conditions of the place and year they were born into?",
+    "What language(s) likely surrounded them in their first home?",
+    "Who in the household would have been their primary caretaker, per census or parish records?",
+    "What schooling was available to children of their class, gender, and place?",
+    "What did childhood look like for someone of their era and station?"
+  ],
+  'Home & family': [
+    "What does the census or parish record reveal about their household composition?",
+    "Were there older or younger siblings whose lives might illuminate theirs?",
+    "Did the family stay in one place, or migrate? What forced the move?",
+    "Who is missing from the records — children who didn't survive, members not named?",
+    "What religious or cultural traditions would the household have observed?"
+  ],
+  'Work': [
+    "What occupation appears on their records, and what did that job actually entail in their era?",
+    "What were typical wages, conditions, and dangers of that work at the time?",
+    "Were they worker, owner, apprentice, or laborer-of-last-resort?",
+    "Did their occupation change over time? What does the shift suggest?",
+    "Was their work tied to a particular employer, industry, or place — and what happened to it?"
+  ],
+  'Love & loss': [
+    "Who appears alongside them in records, and who disappears?",
+    "How many marriages, and what gaps in time between them?",
+    "How many children survived to be counted? How many didn't?",
+    "Did they outlive a spouse? A child? A sibling?",
+    "What epidemics, wars, or famines passed through their years?"
+  ],
+  'Turning points': [
+    "What dates in their life align with major historical events?",
+    "When did their household move, and what was happening that year?",
+    "When does the surname change — marriage, anglicization, immigration?",
+    "What year does their economic status visibly shift in records?",
+    "What's the last record we have of them, and what does its absence after suggest?"
+  ],
+  'Humanizing details': [
+    "What small detail in a record — a misspelling, a marginal note, an extra initial — hints at personality?",
+    "What objects appear in their estate, will, or probate inventory?",
+    "Is there a newspaper clipping, courthouse blotter, or local mention?",
+    "What did they sign their name like — confident, faint, a mark?",
+    "Who were the neighbors on the census page, and who witnessed their documents?"
+  ],
+  'Unfinished questions': [
+    "What's the gap in the timeline you most want to fill?",
+    "What record do you suspect exists but haven't found yet?",
+    "What relationship is asserted by family lore but unverified in records?",
+    "What might a living relative still remember that nobody has asked?",
+    "If you could ask them one question across time, what would it be?"
+  ]
+};
+
+const t2State = { subject: null };
+
+function buildSubjectGrid() {
+  const grid = document.getElementById('subjectGrid');
+  while (grid.firstChild) grid.removeChild(grid.firstChild);
+  SUBJECTS.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'subject-card';
+    b.appendChild(document.createTextNode(s.label));
+    const hint = document.createElement('span');
+    hint.className = 'hint';
+    hint.textContent = s.hint;
+    b.appendChild(hint);
+    b.addEventListener('click', () => t2Choose(s));
+    grid.appendChild(b);
+  });
+}
+
+function openTool2() {
+  t2State.subject = null;
+  buildSubjectGrid();
+  showScreen('tool2_pick');
+}
+
+function t2Choose(subject) {
+  t2State.subject = subject;
+  t2Render();
+  showScreen('tool2_questions');
+}
+
+function t2QuestionsFor(subject) {
+  if (subject.mode === 'self')     return Q_SELF;
+  if (subject.mode === 'ancestor') return Q_ANCESTOR;
+  return Q_LIVING;
+}
+
+function t2IntroFor(subject) {
+  switch (subject.key) {
+    case 'parent':      return 'A question set for sitting with a parent. Take notes or — better — record. Long pauses are part of the answer.';
+    case 'grandparent': return 'A question set for a grandparent. Ask the question, then wait. Then wait some more. The third silence is usually where the real story is.';
+    case 'sibling':     return 'A question set for a sibling. You may discover you remember the same room differently. Both versions are useful.';
+    case 'spouse':      return 'A question set for a partner. Choose a slow part of the week. You don’t have to do all of these in one sitting.';
+    case 'child':       return 'A question set for a child. Keep it light. Let them answer one, skip three, come back to another.';
+    case 'friend':      return 'A question set for a friend. Pick something familiar — a kitchen table, a long walk.';
+    case 'ancestor':    return 'A research-and-imagination set for someone no longer here. The questions point you at records, at context, and at the human shape inside the data.';
+    case 'self':        return 'A question set for yourself. Write the answers, speak them aloud into a recorder, or just sit with one a day.';
+    default:            return '';
+  }
+}
+
+let t2Plain = '', t2TitleStr = '';
+function t2Render() {
+  const subj = t2State.subject;
+  const bank = t2QuestionsFor(subj);
+  const intro = t2IntroFor(subj);
+
+  document.getElementById('t2Eyebrow').textContent = `a question set for ${subj.label}`;
+  t2TitleStr = subj.mode === 'self'     ? `Questions for myself`
+            : subj.mode === 'ancestor' ? `Questions for ${subj.label}`
+            : `Questions for ${subj.label}`;
+  document.getElementById('t2Title').textContent = t2TitleStr;
+  document.getElementById('t2Intro').textContent = intro;
+
+  const container = document.getElementById('t2Categories');
+  while (container.firstChild) container.removeChild(container.firstChild);
+
+  Object.keys(bank).forEach(cat => {
+    const wrap = document.createElement('div');
+    wrap.className = 'qcat';
+    const h = document.createElement('div');
+    h.className = 'qcat-title';
+    h.textContent = cat;
+    wrap.appendChild(h);
+    const ol = document.createElement('ol');
+    bank[cat].forEach(qText => {
+      const li = document.createElement('li');
+      li.textContent = qText;
+      ol.appendChild(li);
+    });
+    wrap.appendChild(ol);
+    container.appendChild(wrap);
+  });
+
+  // plain text version
+  const lines = [t2TitleStr, todayHuman(), '', intro, ''];
+  Object.keys(bank).forEach(cat => {
+    lines.push(cat.toUpperCase());
+    lines.push('');
+    bank[cat].forEach((qText, i) => lines.push(`${i+1}. ${qText}`));
+    lines.push('');
+  });
+  t2Plain = lines.join('\n').trim() + '\n';
+}
+
+const t2Flash = makeFlasher(document.getElementById('t2Meta'));
+document.getElementById('t2Copy').addEventListener('click', () => copyText(t2Plain, t2Flash));
+document.getElementById('t2Email').addEventListener('click', () => emailText(t2TitleStr, t2Plain));
+document.getElementById('t2Save').addEventListener('click', () => { saveText(t2Plain, t2TitleStr); t2Flash('saved.'); });
+document.getElementById('t2Restart').addEventListener('click', () => openTool2());
+
+
+/* =====================================================
+   TOOL 3 — PERSON-BEHIND-THE-RECORDS MAP
+   ===================================================== */
+
+const T3_FIELDS = ['name','birthYear','birthPlace','deathYear','deathPlace','places','occupation','records','family','notes'];
+
+function readForm() {
+  const f = {};
+  T3_FIELDS.forEach(k => {
+    const el = document.getElementById('f_' + k);
+    f[k] = el ? el.value.trim() : '';
+  });
+  return f;
+}
+function clearForm() {
+  T3_FIELDS.forEach(k => {
+    const el = document.getElementById('f_' + k);
+    if (el) el.value = '';
+  });
+}
+
+function openTool3() {
+  showScreen('tool3_form');
+}
+
+/* keyword flags for occupation / location / era */
+function detectFlags(f) {
+  const blob = (`${f.name} ${f.birthPlace} ${f.deathPlace} ${f.places} ${f.occupation} ${f.records} ${f.family} ${f.notes}`).toLowerCase();
+  const flags = new Set();
+
+  const occ = [
+    ['farmer',   /\bfarm(er|s|ing)?\b|\bagricultur\w*\b|\bplow\b|\bharvest\b/],
+    ['miner',    /\bminer\b|\bcoal\b|\bmining\b|\bcolliery\b/],
+    ['soldier',  /\bsoldier\b|\barmy\b|\bnavy\b|\bmilitary\b|\bveteran\b|\bregiment\b/],
+    ['teacher',  /\bteacher\b|\bschool\s?master\b|\beducation\b/],
+    ['domestic', /\bdomestic\b|\bservant\b|\bhousekeeper\b|\bmaid\b/],
+    ['industrial',/\bfactory\b|\bmill\b|\blaborer\b|\blabourer\b|\bsteel\b/],
+    ['merchant', /\bmerchant\b|\bshop\b|\bstore\b|\bgrocer\b|\bclerk\b/],
+    ['railroad', /\brailroad\b|\brailway\b|\btrain\b|\bconductor\b/],
+    ['clergy',   /\bminister\b|\bpriest\b|\breverend\b|\bpastor\b|\brabbi\b|\bnun\b/],
+    ['textile',  /\bseamstress\b|\btailor\b|\bdressmaker\b|\bweaver\b|\bspinner\b/],
+    ['sailor',   /\bsailor\b|\bmariner\b|\bfisherman\b|\bship\b/]
+  ];
+  const loc = [
+    ['ireland',    /\bireland\b|\birish\b/],
+    ['germany',    /\bgermany\b|\bgerman\b|\bprussia\b|\bbavaria\b/],
+    ['italy',      /\bitaly\b|\bitalian\b|\bsicily\b|\bnapoli\b/],
+    ['poland',     /\bpoland\b|\bpolish\b|\bgalicia\b/],
+    ['scotland',   /\bscotland\b|\bscottish\b|\bglasgow\b/],
+    ['england',    /\bengland\b|\benglish\b|\blondon\b/],
+    ['mexico',     /\bmexico\b|\bmexican\b/],
+    ['appalachia', /\bappalachi\w*\b|\bkentucky\b|\bwest virginia\b|\btennessee\b/],
+    ['newyork',    /\bnew york\b|\bbrooklyn\b|\bmanhattan\b|\bellis island\b/],
+    ['southern_us',/\balabama\b|\bgeorgia\b|\bmississippi\b|\bsouth carolina\b|\bnorth carolina\b/]
+  ];
+
+  occ.forEach(([flag, rx]) => { if (rx.test(blob)) flags.add(flag); });
+  loc.forEach(([flag, rx]) => { if (rx.test(blob)) flags.add(flag); });
+
+  const birth = parseInt(f.birthYear, 10);
+  if (Number.isFinite(birth)) {
+    if (birth >= 1830 && birth <= 1860) flags.add('era_pre_civil_war');
+    if (birth >= 1840 && birth <= 1855) flags.add('era_famine_ireland');
+    if (birth >= 1860 && birth <= 1880) flags.add('era_reconstruction');
+    if (birth >= 1880 && birth <= 1910) flags.add('era_industrial_age');
+    if (birth >= 1895 && birth <= 1905) flags.add('era_came_of_age_ww1');
+    if (birth >= 1900 && birth <= 1920) flags.add('era_grew_up_depression');
+    if (birth >= 1920 && birth <= 1930) flags.add('era_came_of_age_ww2');
+  }
+  return flags;
+}
+
+const FLAG_PROMPTS = {
+  /* occupation */
+  farmer: {
+    social:   'Farming pulled in neighbors — for harvests, for barn-raisings, for funerals. Who is named alongside them in the agricultural census?',
+    pressure: 'Crop failures, drought years, foreclosures. What years were hard for farmers in their county?',
+    research: 'Agricultural census schedules (US: 1850, 1860, 1870, 1880) list acreage, livestock, and yields.'
+  },
+  miner: {
+    social:   'Mining was a town-shaped life — company housing, company store, company chapel. What town held them?',
+    pressure: 'Mine disasters, strikes, black lung. What incidents made the local papers in their working years?',
+    research: 'Mine company payroll records and union archives — many sit in state archives or university special collections.'
+  },
+  soldier: {
+    social:   'Soldiers move in units. Who served with them, and who came home with them?',
+    pressure: 'War wounds, lost comrades, occupation duty. What did they witness that they may never have named?',
+    research: 'Draft cards, service records, pension files, and regimental histories — start with the National Archives (or country equivalent).'
+  },
+  teacher: {
+    social:   'Schools were tiny social systems. Who were the trustees? Which families sent children, which didn\'t?',
+    pressure: 'Low pay, single-marriage-only rules for women, school closings. What pressures bent their career?',
+    research: 'School district minute books, normal-school graduation lists, and county education reports.'
+  },
+  domestic: {
+    social:   'Domestic workers are often invisible in records — but they lived inside another family\'s history. In whose household?',
+    pressure: 'Long hours, no contracts, fragile employment. A marriage or pregnancy often ended the work.',
+    research: 'Look at the employer\'s census entries — domestic workers are listed in the household. Newspaper want-ads sometimes survive.'
+  },
+  industrial: {
+    social:   'Factory life ran in shifts and neighborhoods. Who else from the block worked the same line?',
+    pressure: 'Strikes, accidents, layoffs. What was happening at the plant in their working years?',
+    research: 'Industrial census, labor newspapers, and city directories listing employers.'
+  },
+  merchant: {
+    social:   'Shopkeepers know everyone in town. Who were their customers and their creditors?',
+    pressure: 'Bank panics, fires, competing chains arriving. When did the shop close?',
+    research: 'City directories (annual!), newspaper advertisements, fire-insurance maps (Sanborn) for the shop location.'
+  },
+  railroad: {
+    social:   'Railroad workers traveled the line — and often the unions and lodges that traveled with it.',
+    pressure: 'Accidents, layoffs, reorganizations. What division did they work, and what happened to it?',
+    research: 'Railroad company records, brotherhood (union) archives, and accident-report registers.'
+  },
+  clergy: {
+    social:   'A minister\'s parish was their social world. Who married, baptized, and was buried by them?',
+    pressure: 'Disputes with bishops, dwindling congregations, theological splits.',
+    research: 'Denominational archives, ordination records, conference minutes.'
+  },
+  textile: {
+    social:   'Textile work was often a household economy — siblings and daughters working together.',
+    pressure: 'Piecework rates, factory fires, the move from cottage to mill.',
+    research: 'Mill payroll records, textile industry papers, immigrant-aid society records.'
+  },
+  sailor: {
+    social:   'Sailors lived between two worlds — the port at home and the ports they called at.',
+    pressure: 'Long absences, shipwrecks, press gangs. Whose household ran without them?',
+    research: 'Crew lists, port-of-entry records, seaman\'s protection certificates.'
+  },
+
+  /* location */
+  ireland: {
+    social:   'Parish, townland, and family alliances ran deep in Ireland. Which parish? Which townland?',
+    pressure: 'The Famine (1845–52), evictions, mass emigration. Even those born after carried its shadow.',
+    research: 'National Library of Ireland parish registers, Griffith\'s Valuation, civil registration after 1864.'
+  },
+  germany: {
+    social:   'German records are kept by state and parish. Lutheran vs. Catholic vs. Reformed — which?',
+    pressure: 'Conscription, 1848 unrest, mass emigration through Bremen and Hamburg.',
+    research: 'Archion (Protestant) and Matricula (Catholic) hold huge digitized parish-record collections.'
+  },
+  italy: {
+    social:   'Italian life ran through paese (hometown) loyalties more than nation. Which commune?',
+    pressure: 'Southern poverty, malaria, mass emigration after 1880, two world wars.',
+    research: 'FamilySearch holds digitized civil records (Stato Civile) for many comuni.'
+  },
+  poland: {
+    social:   'Borders moved repeatedly — what was Poland in their life may have been Russia, Austria, or Prussia in records.',
+    pressure: 'Partition era, WWI, WWII, Holocaust, displacement.',
+    research: 'Geneteka and Polish State Archives (szukajwarchiwach.gov.pl) for civil and parish records.'
+  },
+  scotland: {
+    social:   'Scotland kept unusually rich parish records. Highland or Lowland? Crofter or burgher?',
+    pressure: 'Clearances, emigration, religious upheaval (Free Church 1843).',
+    research: 'ScotlandsPeople (paywalled but authoritative) for OPR and statutory records.'
+  },
+  england: {
+    social:   'Parish was everything before 1837. Which parish?',
+    pressure: 'Enclosure, industrial migration, workhouse system.',
+    research: 'FreeBMD, parish registers via Ancestry/FamilySearch, and the 1841–1921 census.'
+  },
+  mexico: {
+    social:   'Catholic parish records often go back to the 1500s in some regions. Which diocese?',
+    pressure: 'Revolution (1910–20), Cristero War, cross-border movement.',
+    research: 'FamilySearch holds extensive Mexican civil and Catholic parish records.'
+  },
+  appalachia: {
+    social:   'Small communities, deep kinship networks, oral tradition. Cousins married cousins.',
+    pressure: 'Coal economy, isolation, the 1918 flu, out-migration in the mid-20th century.',
+    research: 'County courthouse records, regional university oral history collections.'
+  },
+  newyork: {
+    social:   'Tenement neighborhoods organized by language and origin village. Which block, which church?',
+    pressure: 'Tenement housing, sweatshop labor, draft riots, the 1918 flu.',
+    research: 'Ellis Island manifests, NY State census (extra years), NYC vital records, Trow\'s city directories.'
+  },
+  southern_us: {
+    social:   'Records depend heavily on race, class, and Reconstruction-era disruption.',
+    pressure: 'Civil War, Reconstruction collapse, Jim Crow, sharecropping, the Great Migration.',
+    research: 'Freedmen\'s Bureau records, county tax rolls, Southern Claims Commission.'
+  },
+
+  /* era */
+  era_pre_civil_war: {
+    pressure: 'Slavery and abolition shaped every record before 1865 in the US. Records of enslaved ancestors are fragmentary by design.',
+    research: 'Pre-1850 US census lists only heads of household. Estate inventories sometimes name enslaved people.'
+  },
+  era_famine_ireland: {
+    pressure: 'They lived through or were shaped by the Great Famine. Population of Ireland fell by a quarter.',
+    research: 'Famine-era emigration: Boston, NY, and Liverpool passenger lists. Workhouse admission registers.'
+  },
+  era_reconstruction: {
+    pressure: 'Reconstruction (1865–77) and its violent end shaped their parents\' lives — and the records they appear in.',
+    research: 'Freedmen\'s Bureau, Southern Claims Commission, voter registration rolls of the 1860s.'
+  },
+  era_industrial_age: {
+    pressure: 'Mass urbanization, immigration waves, and industrial labor reshaped where families lived and what work meant.',
+    research: 'City directories every year. Tenement and ward maps. Naturalization petitions.'
+  },
+  era_came_of_age_ww1: {
+    pressure: 'WWI draft (1917–18), Spanish flu (1918). Many young men served or registered even if not drafted.',
+    research: 'WWI draft registration cards (1917–18) are extraordinary — almost every man 18–45 in the US is listed.'
+  },
+  era_grew_up_depression: {
+    pressure: 'The Great Depression (1929–39). Foreclosures, hunger, migration west.',
+    research: 'WPA records, CCC enrollment records, New Deal program files.'
+  },
+  era_came_of_age_ww2: {
+    pressure: 'WWII service or war work. The G.I. Bill changed the next generation\'s trajectory.',
+    research: 'WWII draft cards, service records (NPRC, partial losses in 1973 fire), Rosie-the-Riveter employment records.'
+  }
+};
+
+/* GENERAL prompts that always show under each section */
+const GENERAL_PROMPTS = {
+  social: [
+    'Who else lived under the same roof, and what did each person do for the household?',
+    'Who were the neighbors on the census page — what does that street look like?',
+    'What languages, churches, and clubs would they have moved between?'
+  ],
+  pressure: [
+    'What did they grow up afraid of? What did they lose that they couldn\'t talk about?',
+    'What money pressures shaped their adulthood — debt, work shortage, bad harvest, layoff?',
+    'What body-pressure shaped their life — childbirths, illnesses, war wounds, hard labor?'
+  ],
+  research: [
+    'Build a timeline year-by-year. Mark every dated record on it; the blanks are where to dig.',
+    'Cross-reference siblings — their records often fill in the gaps in this person\'s.',
+    'Read the local newspaper of the week they married, the week they died, and the week they left.'
+  ]
+};
+
+function buildMap(f) {
+  const flags = detectFlags(f);
+
+  /* Known facts */
+  const facts = [];
+  if (f.name)        facts.push(['Name', f.name]);
+  if (f.birthYear || f.birthPlace) facts.push(['Born', [f.birthYear, f.birthPlace].filter(Boolean).join(' · ')]);
+  if (f.deathYear || f.deathPlace) facts.push(['Died', [f.deathYear, f.deathPlace].filter(Boolean).join(' · ')]);
+  if (f.places)      facts.push(['Places lived', f.places]);
+  if (f.occupation)  facts.push(['Occupation', f.occupation]);
+  if (f.records)     facts.push(['Records on hand', f.records]);
+  if (f.family)      facts.push(['Family members', f.family]);
+  if (f.notes)       facts.push(['Other notes', f.notes]);
+
+  /* Bucketed prompts */
+  const social = [...GENERAL_PROMPTS.social];
+  const pressure = [...GENERAL_PROMPTS.pressure];
+  const research = [...GENERAL_PROMPTS.research];
+
+  flags.forEach(flag => {
+    const p = FLAG_PROMPTS[flag];
+    if (!p) return;
+    if (p.social)   social.unshift(p.social);
+    if (p.pressure) pressure.unshift(p.pressure);
+    if (p.research) research.unshift(p.research);
+  });
+
+  /* Open questions: gaps in entered data */
+  const open = [];
+  if (!f.name)                            open.push('What other name variations did they go by — at baptism, on a ship\'s manifest, at the bar?');
+  if (!f.birthYear || !f.birthPlace)      open.push('When and where exactly were they born?');
+  if (!f.deathYear)                       open.push('When did they die? Where are they buried?');
+  if (!f.places)                          open.push('Every place they lived, in order — including the ones they only passed through.');
+  if (!f.occupation)                      open.push('What did they do for a living, and did it change over time?');
+  if (!f.records)                         open.push('Which records do you actually have in hand — and which are conjecture?');
+  if (!f.family)                          open.push('Who else lived in their household — parents, siblings, in-laws, lodgers, servants?');
+  // a few always-useful unknowns
+  open.push('What did their voice sound like — accent, language at home, language used at work?');
+  open.push('What did they love that has nothing to do with the records?');
+  open.push('Who is the last person alive who might remember them, or remember someone who did?');
+
+  return { facts, social, pressure, open, research };
+}
+
+function renderList(parentEl, items, emptyText) {
+  while (parentEl.firstChild) parentEl.removeChild(parentEl.firstChild);
+  if (!items || items.length === 0) {
+    const li = document.createElement('li');
+    li.className = 'empty';
+    li.textContent = emptyText || '— nothing here yet —';
+    parentEl.appendChild(li);
+    return;
+  }
+  items.forEach(text => {
+    const li = document.createElement('li');
+    li.textContent = text;
+    parentEl.appendChild(li);
+  });
+}
+
+function renderSection(title, numeral, builderFn) {
+  const wrap = document.createElement('section');
+  wrap.className = 'map-section';
+  const h = document.createElement('div');
+  h.className = 'map-section-title';
+  const num = document.createElement('span');
+  num.className = 'numeral';
+  num.textContent = numeral;
+  h.appendChild(num);
+  h.appendChild(document.createTextNode(title));
+  wrap.appendChild(h);
+  builderFn(wrap);
+  return wrap;
+}
+
+let t3Plain = '', t3TitleStr = 'A Person Behind the Records';
+function t3Build() {
+  const f = readForm();
+  const map = buildMap(f);
+
+  t3TitleStr = f.name ? `On ${f.name}` : 'A Person Behind the Records';
+  document.getElementById('t3Title').textContent = t3TitleStr;
+  document.getElementById('t3Date').textContent  = todayHuman();
+
+  const container = document.getElementById('t3Sections');
+  while (container.firstChild) container.removeChild(container.firstChild);
+
+  /* Known facts */
+  container.appendChild(renderSection('Known facts', 'i.', (wrap) => {
+    if (map.facts.length === 0) {
+      const p = document.createElement('div');
+      p.className = 'map-fact';
+      const k = document.createElement('div');
+      k.className = 'k';
+      k.textContent = '—';
+      const v = document.createElement('div');
+      v.className = 'v';
+      v.style.fontStyle = 'italic';
+      v.style.color = 'var(--ink-fade)';
+      v.textContent = 'No facts entered yet. Go back and add what you know.';
+      p.appendChild(k); p.appendChild(v);
+      wrap.appendChild(p);
+      return;
+    }
+    map.facts.forEach(([k, v]) => {
+      const row = document.createElement('div');
+      row.className = 'map-fact';
+      const kd = document.createElement('div');
+      kd.className = 'k';
+      kd.textContent = k;
+      const vd = document.createElement('div');
+      vd.className = 'v';
+      vd.textContent = v;
+      row.appendChild(kd); row.appendChild(vd);
+      wrap.appendChild(row);
+    });
+  }));
+
+  /* Social world */
+  container.appendChild(renderSection('Social world', 'ii.', (wrap) => {
+    const ul = document.createElement('ul');
+    ul.className = 'map-list';
+    renderList(ul, map.social);
+    wrap.appendChild(ul);
+  }));
+
+  /* Pressure points */
+  container.appendChild(renderSection('Pressure points', 'iii.', (wrap) => {
+    const ul = document.createElement('ul');
+    ul.className = 'map-list';
+    renderList(ul, map.pressure);
+    wrap.appendChild(ul);
+  }));
+
+  /* Open questions */
+  container.appendChild(renderSection('Open questions', 'iv.', (wrap) => {
+    const ul = document.createElement('ul');
+    ul.className = 'map-list';
+    renderList(ul, map.open);
+    wrap.appendChild(ul);
+  }));
+
+  /* Next research direction */
+  container.appendChild(renderSection('Next research direction', 'v.', (wrap) => {
+    const ul = document.createElement('ul');
+    ul.className = 'map-list';
+    renderList(ul, map.research);
+    wrap.appendChild(ul);
+  }));
+
+  /* Plain text */
+  const lines = [t3TitleStr, todayHuman(), ''];
+  lines.push('KNOWN FACTS');
+  if (map.facts.length === 0) lines.push('(none entered)');
+  else map.facts.forEach(([k,v]) => lines.push(`  ${k}: ${v}`));
+  lines.push('');
+  const dump = (title, arr) => {
+    lines.push(title.toUpperCase());
+    arr.forEach(x => lines.push(`  — ${x}`));
+    lines.push('');
+  };
+  dump('Social world', map.social);
+  dump('Pressure points', map.pressure);
+  dump('Open questions', map.open);
+  dump('Next research direction', map.research);
+  t3Plain = lines.join('\n').trim() + '\n';
+}
+
+document.getElementById('t3Build').addEventListener('click', () => {
+  t3Build();
+  showScreen('tool3_map');
+});
+document.getElementById('t3Clear').addEventListener('click', () => clearForm());
+document.getElementById('t3Edit').addEventListener('click', () => showScreen('tool3_form'));
+
+const t3Flash = makeFlasher(document.getElementById('t3Meta'));
+document.getElementById('t3Copy').addEventListener('click', () => copyText(t3Plain, t3Flash));
+document.getElementById('t3Email').addEventListener('click', () => emailText(t3TitleStr, t3Plain));
+document.getElementById('t3Save').addEventListener('click', () => { saveText(t3Plain, t3TitleStr); t3Flash('saved.'); });
+
+
+/* =====================================================
+   BOOT
+   ===================================================== */
+buildProgressDots();
+screens.home.classList.add('is-active');
+requestAnimationFrame(() => screens.home.classList.add('is-enter'));
+currentScreen = 'home';
+updateTopChrome('home');
+updateProgress('home');
+</script>
+</body>
+</html>
